@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>十二经脉 · 左右对立的阴阳双向正负运动 | 3D 教学模型</title>
+<style>
+  :root{
+    --bg:#070b14; --panel:rgba(16,23,40,.82); --panel2:rgba(23,32,54,.72);
+    --line:rgba(120,160,230,.16); --line2:rgba(120,160,230,.28);
+    --txt:#dce6f7; --txt2:#93a6c6; --txt3:#63769a;
+    --acc:#5b8cff; --acc2:#7de3c8; --warn:#ffb454; --dan:#ff5470;
+    --r:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    background:var(--bg); color:var(--txt); overflow:hidden;
+    font-family:"PingFang SC","Microsoft YaHei","Hiragino Sans GB",-apple-system,"Segoe UI",sans-serif;
+    font-size:13px; line-height:1.6; -webkit-font-smoothing:antialiased;
+  }
+  #bgfx{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background:
+      radial-gradient(1100px 700px at 18% -8%, rgba(64,110,220,.22), transparent 60%),
+      radial-gradient(900px 600px at 88% 105%, rgba(150,70,190,.16), transparent 60%),
+      radial-gradient(700px 500px at 50% 50%, rgba(40,80,160,.10), transparent 70%);
+  }
+  #app{position:relative;z-index:1;display:grid;grid-template-columns:352px 1fr 296px;height:100vh;gap:12px;padding:12px}
+
+  /* ---------- panels ---------- */
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+    backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden;
+    display:flex;flex-direction:column;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+  .ph{padding:13px 16px 11px;border-bottom:1px solid var(--line);flex:0 0 auto}
+  .ph h2{font-size:13.5px;font-weight:600;letter-spacing:.4px;display:flex;align-items:center;gap:8px}
+  .ph h2::before{content:"";width:3px;height:13px;border-radius:2px;background:linear-gradient(180deg,var(--acc),var(--acc2))}
+  .ph p{font-size:11.5px;color:var(--txt3);margin-top:4px;line-height:1.5}
+  .pnav{display:flex;gap:6px;margin-top:8px}
+  .pnav a{flex:1;text-align:center;font-size:10.5px;padding:3px 0;border-radius:7px;border:1px solid var(--line2);
+    background:var(--panel2);color:var(--txt2);text-decoration:none;transition:.16s}
+  .pnav a:hover{border-color:var(--acc);color:#fff;background:rgba(40,60,105,.7)}
+  .pb{padding:14px 16px;overflow-y:auto;flex:1 1 auto;scrollbar-width:thin;scrollbar-color:rgba(120,160,230,.3) transparent}
+  .pb::-webkit-scrollbar{width:6px}
+  .pb::-webkit-scrollbar-thumb{background:rgba(120,160,230,.28);border-radius:3px}
+  .sec{margin-bottom:20px}
+  .sec:last-child{margin-bottom:4px}
+  .sec-t{font-size:10.5px;letter-spacing:1.6px;color:var(--txt3);text-transform:uppercase;
+    margin-bottom:9px;display:flex;align-items:center;gap:8px}
+  .sec-t::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+
+  /* ---------- thesis card ---------- */
+  .thesis{position:relative;padding:14px 15px;border-radius:12px;
+    background:linear-gradient(135deg,rgba(91,140,255,.16),rgba(125,227,200,.09));
+    border:1px solid rgba(120,170,255,.26)}
+  .thesis .q{font-size:14px;font-weight:600;line-height:1.5;letter-spacing:.2px}
+  .thesis .q em{font-style:normal;color:var(--acc2)}
+  .thesis .q s{text-decoration:none;color:var(--warn)}
+  .thesis ul{margin-top:9px;padding-left:15px;font-size:11.5px;color:var(--txt2)}
+  .thesis li{margin:3px 0}
+  .thesis li b{color:var(--txt);font-weight:600}
+
+  /* ---------- buttons ---------- */
+  .btn{display:block;width:100%;padding:9px 12px;margin-bottom:7px;border-radius:10px;
+    border:1px solid var(--line2);background:var(--panel2);color:var(--txt);
+    font:inherit;font-size:12px;cursor:pointer;text-align:left;transition:.18s;
+    display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .btn:hover{border-color:rgba(120,170,255,.5);background:rgba(40,60,105,.6);transform:translateX(2px)}
+  .btn.on{border-color:var(--acc2);background:rgba(125,227,200,.13);color:#dffaf1}
+  .btn kbd{font:inherit;font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(255,255,255,.08);
+    border:1px solid var(--line);color:var(--txt3)}
+  .btnrow{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .btnrow .btn{margin-bottom:0;font-size:11px;justify-content:center}
+
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:2.5px 9px;border-radius:20px;
+    font-size:10.5px;font-weight:600;letter-spacing:.4px}
+  .badge.z{background:rgba(125,227,200,.16);color:#8ff0d8;border:1px solid rgba(125,227,200,.34)}
+  .badge.f{background:rgba(255,84,112,.14);color:#ff9aab;border:1px solid rgba(255,84,112,.32)}
+  .badge.big{font-size:11.5px;padding:4px 12px}
+
+  /* ---------- chips ---------- */
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:8px;
+    border:1px solid var(--line2);background:var(--panel2);color:var(--txt2);
+    font:inherit;font-size:11px;cursor:pointer;transition:.16s}
+  .chip i{width:8px;height:8px;border-radius:2px;background:var(--c,#888);box-shadow:0 0 7px var(--c,#888)}
+  .chip:hover{border-color:var(--c,var(--acc))}
+  .chip.off{opacity:.3;filter:grayscale(.7)}
+  .chip.circ{gap:6px}
+  .chip.circ em{font-style:normal;font-size:10px;padding:1px 6px;border-radius:5px;
+    background:rgba(91,140,255,.18);color:#a8c4ff;border:1px solid rgba(91,140,255,.3)}
+  .chip .rate{font-size:10px;padding:1px 6px;border-radius:5px;background:rgba(255,180,84,.15);
+    color:var(--warn);border:1px solid rgba(255,180,84,.3)}
+
+  /* ---------- meridian list ---------- */
+  .mrow{display:grid;grid-template-columns:10px 1fr auto auto 34px 40px;align-items:center;gap:6px;
+    padding:5px 7px;border-radius:8px;cursor:pointer;transition:.14s;border:1px solid transparent}
+  .mrow:hover{background:rgba(91,140,255,.13);border-color:var(--line2)}
+  .mrow.dim{opacity:.28}
+  .mrow .dot{width:9px;height:9px;border-radius:50%}
+  .mrow .mname{font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .mtag{font-size:9.5px;padding:1px 5px;border-radius:4px;white-space:nowrap}
+  .mrow .mtag.yin{background:rgba(46,196,230,.14);color:#6fdcf2}
+  .mrow .mtag.yang{background:rgba(255,138,76,.14);color:#ffb287}
+  .mrow .mtag.ring{background:rgba(140,160,220,.12);color:var(--txt3)}
+  .mrow .mbie{font-size:10px;color:var(--txt3);text-align:right}
+  .mrow .mstate{display:flex;gap:3px;justify-content:flex-end}
+  .mrow .mstate i{width:13px;height:13px;border-radius:4px;font-size:8px;font-style:normal;
+    display:flex;align-items:center;justify-content:center;color:#04121f;font-weight:700}
+  .mrow .mstate i.pos{background:linear-gradient(135deg,#7de3c8,#3fbfa0)}
+  .mrow .mstate i.neg{background:rgba(120,140,180,.32);color:#9fb0cc}
+
+  /* ---------- detail ---------- */
+  .detail{padding:12px;border-radius:11px;background:rgba(10,16,30,.55);border:1px solid var(--line)}
+  .detail h4{font-size:12px;font-weight:600;display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+  .detail h4 .badge{background:rgba(91,140,255,.18);color:#a8c4ff;border:1px solid rgba(91,140,255,.32)}
+  .detail h4 .rate.inline{background:rgba(255,180,84,.15);color:var(--warn);border:1px solid rgba(255,180,84,.3);
+    font-size:10px;padding:1px 7px;border-radius:5px}
+  .detail p{font-size:11px;color:var(--txt2);line-height:1.65}
+  .members{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}
+  .mchip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:2.5px 8px;border-radius:6px;
+    background:rgba(255,255,255,.045);border:1px solid var(--line)}
+  .mchip i{width:7px;height:7px;border-radius:2px;background:var(--c);box-shadow:0 0 6px var(--c)}
+  .hint{font-size:11px;color:var(--txt3);text-align:center;padding:10px 6px;line-height:1.6}
+
+  /* ---------- pulse svg ---------- */
+  #pulseSvg{width:100%;height:138px;background:rgba(8,13,26,.5);border:1px solid var(--line);border-radius:10px}
+  .pLabel{fill:#8fa3c4;font-size:10px;text-anchor:middle}
+  .pVal{fill:#04121f;font-size:11px;font-weight:700;text-anchor:middle}
+  .pNote{fill:#93a6c6;font-size:10px}
+  .pNote.dim{fill:#5c6d8e}
+  .pAxis{stroke:rgba(120,160,230,.2);stroke-width:1}
+  .barY{fill:#ff5470;opacity:.85}
+  .barX{fill:#2ec4e6;opacity:.85}
+
+  /* ---------- stage ---------- */
+  #stage{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);
+    background:radial-gradient(120% 90% at 50% 10%,rgba(22,34,60,.55),rgba(7,11,20,.9));
+    box-shadow:0 18px 50px rgba(0,0,0,.5)}
+  #gl{width:100%;height:100%;display:block}
+  #labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .mlabel{position:absolute;top:0;left:0;white-space:nowrap;display:flex;align-items:center;gap:5px;
+    font-size:10.5px;color:#eaf1ff;padding:2px 7px 2px 5px;border-radius:20px;
+    background:rgba(8,13,26,.78);border:1px solid rgba(130,170,235,.28);
+    box-shadow:0 2px 10px rgba(0,0,0,.55);
+    pointer-events:auto;cursor:default;backdrop-filter:blur(4px)}
+  .mlabel i{width:7px;height:7px;border-radius:50%;background:var(--c);box-shadow:0 0 8px var(--c);flex:0 0 auto}
+  .mlabel:hover{border-color:var(--c);background:rgba(16,26,48,.92)}
+  .qtitle{position:absolute;top:0;left:0;pointer-events:none;text-align:center;
+    padding:5px 13px;border-radius:9px;white-space:nowrap;
+    background:rgba(8,13,26,.8);border:1px solid var(--line);backdrop-filter:blur(6px)}
+  .qtitle b{display:block;font-size:12px;font-weight:600;letter-spacing:.4px}
+  .qtitle span{display:block;font-size:9.5px;color:var(--txt3);margin-top:1px}
+  .qtitle.pos{border-color:rgba(125,227,200,.42)}
+  .qtitle.pos b{color:#8ff0d8}
+  .qtitle.neg{border-color:rgba(255,84,112,.4)}
+  .qtitle.neg b{color:#ff9aab}
+  #mirrorNote{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:4;display:none;
+    max-width:min(700px,92%);padding:7px 15px;border-radius:10px;text-align:center;white-space:nowrap;
+    background:rgba(9,14,27,.86);border:1px solid rgba(125,227,200,.26);backdrop-filter:blur(10px);
+    font-size:10.5px;line-height:1.6;color:var(--txt2)}
+  #mirrorNote b{color:#8ff0d8}
+  #mirrorNote em{font-style:normal;color:#ff9aab}
+  #mirrorNote .ax{color:#a8c4ff}
+  .sidelabel{position:absolute;top:0;left:0;pointer-events:none;white-space:nowrap;
+    font-size:10.5px;font-weight:600;letter-spacing:.6px;padding:3px 9px;border-radius:20px;
+    background:rgba(8,13,26,.82);border:1px solid var(--line);backdrop-filter:blur(6px)}
+  .sidelabel.pos{color:#8ff0d8;border-color:rgba(125,227,200,.42)}
+  .sidelabel.neg{color:#ff9aab;border-color:rgba(255,84,112,.42)}
+  #viewbar{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
+  .vbtn{width:38px;height:30px;border-radius:8px;border:1px solid var(--line2);background:rgba(14,21,38,.75);
+    color:var(--txt2);font:inherit;font-size:11px;cursor:pointer;transition:.16s;backdrop-filter:blur(8px)}
+  .vbtn:hover{border-color:var(--acc);color:#fff;background:rgba(40,60,105,.8)}
+  #legend{position:absolute;left:14px;bottom:14px;z-index:4;display:flex;gap:14px;flex-wrap:wrap;
+    padding:9px 13px;border-radius:10px;background:rgba(12,18,33,.72);border:1px solid var(--line);
+    backdrop-filter:blur(10px);font-size:10.5px;color:var(--txt2)}
+  #legend span{display:flex;align-items:center;gap:5px}
+  #legend i{width:9px;height:9px;border-radius:50%}
+  #legend i.cool{background:linear-gradient(90deg,#2ec4e6,#2ed39a)}
+  #legend i.warm{background:linear-gradient(90deg,#ffc94d,#ff5470)}
+  #legend i.pk{background:#fff;box-shadow:0 0 9px #fff}
+  #legend i.mirror{background:rgba(90,140,220,.35);border:1px solid rgba(120,170,255,.6)}
+  #legend i.book{background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.28), 0 0 7px #fff}
+  #legend i.infer{background:transparent;border:1.5px solid rgba(220,232,255,.85)}
+  #legend i.dash{width:14px;height:0;border-radius:0;border-top:1.5px dashed rgba(255,255,255,.7);background:none}
+  #legend i.ws{background:linear-gradient(90deg,#6fe39a,#5cb9ff)}
+  #legend i.gen{background:#ffd27a;border:1px solid rgba(255,210,122,.35)}
+  #theoryLabels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .theory-tag{position:absolute;top:0;left:0;display:flex;align-items:center;gap:4px;padding:1px 7px 1px 5px;
+    border-radius:10px;background:rgba(8,13,26,.82);border:1px solid rgba(130,170,235,.35);
+    font-size:9.5px;color:#dfe8ff;white-space:nowrap;transform:translate(-50%,-50%);
+    box-shadow:0 2px 8px rgba(0,0,0,.5);backdrop-filter:blur(4px)}
+  .theory-tag b{font-size:9px;font-weight:700;color:#8ff0d8}
+  .theory-tag.ws b{color:#ffd98a}
+  .theory-tag.root b{color:#7de3c8}
+  .theory-tag.knot b{color:#ffc94d}
+  .theory-tag.bie{border-style:dashed;color:#c9d4ea}
+  .theory-tag.bie b{color:#aebcd8}
+  #hint{position:absolute;right:14px;bottom:14px;z-index:4;max-width:270px;padding:10px 13px;border-radius:10px;
+    background:rgba(12,18,33,.8);border:1px solid var(--line);font-size:10.5px;color:var(--txt2);
+    backdrop-filter:blur(10px);line-height:1.6}
+  #hint b{color:var(--acc2)}
+  #tip{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) scale(.94);z-index:8;
+    padding:18px 26px;border-radius:14px;background:rgba(10,16,30,.9);border:1px solid rgba(120,170,255,.4);
+    text-align:center;opacity:0;pointer-events:none;transition:.5s cubic-bezier(.2,.8,.3,1);
+    box-shadow:0 20px 60px rgba(0,0,0,.6);backdrop-filter:blur(14px);max-width:420px}
+  #tip.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+  #tipClose{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);
+    background:rgba(20,30,52,.8);color:var(--txt2);font:inherit;font-size:14px;line-height:1;cursor:pointer;padding:0}
+  #tipClose:hover{color:#fff;border-color:var(--acc);background:rgba(40,60,105,.9)}
+  #tip h3{font-size:15px;margin-bottom:8px;letter-spacing:.5px}
+  #tip p{font-size:12px;color:var(--txt2)}
+  #tip .k{display:inline-block;margin:6px 4px 0;padding:3px 10px;border-radius:7px;font-size:10.5px;
+    background:rgba(91,140,255,.16);border:1px solid rgba(91,140,255,.34);color:#b7cdff}
+
+  /* ---------- right rail ---------- */
+  .step{display:flex;gap:10px;padding:10px;border-radius:10px;border:1px solid transparent;
+    cursor:pointer;transition:.16s}
+  .step:hover{background:rgba(91,140,255,.11);border-color:var(--line2)}
+  .step.on{background:rgba(125,227,200,.1);border-color:rgba(125,227,200,.3)}
+  .step .n{flex:0 0 22px;height:22px;border-radius:7px;background:rgba(91,140,255,.2);color:#a8c4ff;
+    display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700}
+  .step.on .n{background:rgba(125,227,200,.24);color:#8ff0d8}
+  .step .tx b{display:block;font-size:12px;font-weight:600;margin-bottom:2px}
+  .step .tx span{font-size:10.5px;color:var(--txt3);line-height:1.5;display:block}
+  .quote{font-size:11px;color:var(--txt2);padding:9px 11px;border-left:2px solid rgba(125,227,200,.5);
+    background:rgba(125,227,200,.05);border-radius:0 8px 8px 0;margin-bottom:8px;line-height:1.65}
+  .quote em{font-style:normal;color:var(--acc2)}
+  .note{font-size:10.5px;color:var(--txt3);line-height:1.65;padding:9px 11px;border-radius:9px;
+    background:rgba(255,180,84,.06);border:1px solid rgba(255,180,84,.18);margin-bottom:8px}
+  .note b{color:var(--warn)}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:11px}
+  .kv dt{color:var(--txt3)}
+  .kv dd{color:var(--txt2);text-align:right}
+  .kv dd b{color:var(--acc2);font-weight:600}
+  .toggle{display:flex;align-items:center;justify-content:space-between;padding:5px 0;font-size:11.5px;color:var(--txt2)}
+  .sw{width:34px;height:18px;border-radius:10px;background:rgba(120,140,180,.28);position:relative;
+    cursor:pointer;transition:.2s;flex:0 0 auto}
+  .sw::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;
+    background:#8fa3c4;transition:.2s}
+  .sw.on{background:rgba(125,227,200,.4)}
+  .sw.on::after{left:18px;background:#8ff0d8}
+  .range{width:100%;accent-color:#7de3c8;margin-top:4px}
+
+  /* ---------- 穴位图谱 ---------- */
+  .acusearch{width:100%;padding:7px 10px;border-radius:9px;border:1px solid var(--line2);
+    background:rgba(8,13,26,.6);color:var(--txt);font:inherit;font-size:11.5px;outline:none;margin-bottom:7px}
+  .acusearch:focus{border-color:var(--acc);background:rgba(20,32,58,.8)}
+  .acusearch::placeholder{color:var(--txt3)}
+  .chip.tiny{font-size:10px;padding:3px 7px;border-radius:6px}
+  .acucount{font-size:10.5px;color:var(--txt3);margin:7px 0 6px;padding-left:1px}
+  .acucount b{color:var(--acc2);font-weight:600}
+  .aculist{max-height:280px;overflow-y:auto;padding-right:3px;
+    scrollbar-width:thin;scrollbar-color:rgba(120,160,230,.3) transparent}
+  .aculist::-webkit-scrollbar{width:5px}
+  .aculist::-webkit-scrollbar-thumb{background:rgba(120,160,230,.28);border-radius:3px}
+  .aghead{display:flex;align-items:center;gap:6px;padding:5px 6px;border-radius:7px;cursor:pointer;
+    font-size:11px;color:var(--txt2);transition:.14s;margin-top:3px}
+  .aghead:hover{background:rgba(91,140,255,.1)}
+  .aghead .dot{width:8px;height:8px;border-radius:2px;flex:0 0 auto}
+  .aghead .gname{flex:1;font-weight:500}
+  .aghead .gnum{font-size:9.5px;color:var(--txt3);background:rgba(255,255,255,.05);
+    padding:1px 5px;border-radius:4px}
+  .aghead .caret{font-size:9px;color:var(--txt3);transition:.2s;transform:rotate(-90deg)}
+  .aghead.open .caret{transform:rotate(0)}
+  .arow{display:grid;grid-template-columns:8px auto 1fr auto;align-items:center;gap:6px;
+    padding:3px 6px 3px 12px;border-radius:6px;cursor:pointer;transition:.12s;
+    border-left:2px solid transparent}
+  .arow:hover{background:rgba(91,140,255,.13)}
+  .arow.on{background:rgba(125,227,200,.13);border-left-color:var(--acc2)}
+  .arow .acdot{width:6px;height:6px;border-radius:50%}
+  .arow .ahz{font-size:11.5px;color:var(--txt);white-space:nowrap}
+  .arow .apy{font-size:9.5px;color:var(--txt3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .arow .aregion{font-size:9px;color:var(--txt3);white-space:nowrap;opacity:.75}
+
+  /* 穴位详情卡 */
+  .ahead{display:flex;align-items:baseline;gap:7px;flex-wrap:wrap;margin-bottom:7px;
+    padding-bottom:7px;border-bottom:1px solid var(--line)}
+  .ahead .ahn{font-size:16px;font-weight:600;color:var(--txt)}
+  .ahead .apy{font-size:10.5px;color:var(--txt3)}
+  .ahead .abad{font-size:10px;color:var(--c);padding:1px 6px;border-radius:5px;
+    background:color-mix(in srgb, var(--c) 16%, transparent);border:1px solid color-mix(in srgb, var(--c) 34%, transparent)}
+  .ahead .aclose{margin-left:auto;width:20px;height:20px;border-radius:6px;border:1px solid var(--line);
+    background:transparent;color:var(--txt3);font-size:14px;line-height:1;cursor:pointer;padding:0}
+  .ahead .aclose:hover{color:#fff;border-color:var(--dan);background:rgba(255,84,112,.14)}
+  .ameta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+  .ameta .atag{font-size:10px;padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.05);
+    border:1px solid var(--line);color:var(--txt2)}
+  .ameta .atag:not(.dim){color:var(--c);border-color:color-mix(in srgb, var(--c) 34%, transparent);
+    background:color-mix(in srgb, var(--c) 13%, transparent)}
+  .ameta .atag.dim{opacity:.7;font-size:9.5px}
+  .awhy{font-size:9.5px;color:var(--txt3);padding:5px 8px;border-radius:7px;margin-bottom:7px;
+    background:rgba(91,140,255,.07);border:1px solid rgba(91,140,255,.16);line-height:1.55}
+  .adl{display:grid;grid-template-columns:auto 1fr;gap:5px 9px;font-size:10.5px;margin:0}
+  .adl dt{color:var(--txt3);white-space:nowrap}
+  .adl dd{color:var(--txt2);line-height:1.6;word-break:break-word}
+
+  /* 3D 穴位气泡 */
+  .acutip{position:absolute;top:0;left:0;pointer-events:none;white-space:nowrap;
+    display:flex;align-items:baseline;gap:6px;padding:4px 10px;border-radius:18px;
+    background:rgba(8,13,26,.88);border:1px solid color-mix(in srgb, var(--c) 46%, transparent);
+    box-shadow:0 4px 16px rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:3}
+  .acutip b{font-size:12.5px;font-weight:600;color:#fff}
+  .acutip span{font-size:10px;color:var(--txt3)}
+  .acutip em{font-style:normal;font-size:9.5px;color:var(--c)}
+
+  @media (max-width:1240px){#app{grid-template-columns:320px 1fr}.rail{display:none}}
+</style>
+</head>
+<body>
+<div id="bgfx"></div>
+<div id="app">
+
+  <!-- ============ LEFT ============ -->
+  <aside class="panel">
+    <div class="ph">
+      <h2>黄帝内经 · 十二经脉</h2>
+      <p>左右对立的阴阳双向正负运动 · 3D 教学模型</p>
+      <div class="pnav">
+        <a href="arm-six.html">上肢六经</a><a href="leg-six.html">下肢六经</a><a href="ren-du.html">任督二脉</a>
+      </div>
+    </div>
+    <div class="pb">
+
+      <div class="sec">
+        <div class="thesis">
+          <div class="q">十二经脉的运行是<em>阴阳双向、左右对立</em>的<em>正负双运</em>；<s>《灵枢》只说了其中一面的"正运机理"。</s></div>
+          <ul>
+            <li>同一侧：<b>手三阴与手三阳方向相反</b>，回旋不过肘</li>
+            <li>左右两侧：<b>一正一负，同步反向</b></li>
+            <li>三道<b>大循环周</b>，对应脉诊<b>一/二/三倍</b></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">相位控制</div>
+        <div style="display:flex;justify-content:center;margin-bottom:8px">
+          <span id="phaseBadge" class="badge big z">右侧正运 · 左侧负运</span>
+        </div>
+        <button class="btn" id="btnPhase">⇄ 切换相位（正运 ⇄ 负运）</button>
+        <div class="btnrow">
+          <button class="btn" id="btnPlay">⏸ 暂停流动</button>
+          <button class="btn" id="btnPulse">脉象：太过</button>
+        </div>
+        <button class="btn" id="btnMirrorStage" style="margin-top:7px">⇋ 镜像对照台（左右对照 · 上下对照）</button>
+      <div class="chips"><span class="chip">每象限 = 十二经一条大环</span><span class="chip">虚线段 = 三条分支经脉</span></div>
+      <div class="hint" id="mirrorHint" style="display:none;text-align:left;padding:8px 4px 2px">
+        上排 = 正运走向（手三阴向下·手三阳向上；足三阳向下·足三阴向上）<br>下排 = 负运（方向全部反转）<br>左右两列 = 人体左 / 右侧 · 每象限一条十二经大环
+      </div>
+        <div style="margin-top:9px">
+          <div class="toggle"><span>流速</span><span id="speedVal" class="kv dd">1.0×</span></div>
+          <input type="range" class="range" id="speed" min="0.2" max="2.5" step="0.1" value="1">
+        </div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">三道大循环周</div>
+        <div class="chips" id="circBar"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">六经显隐</div>
+        <div class="chips" id="jingBar"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">穴位图谱 <span style="text-transform:none;letter-spacing:0">（361 穴）</span></div>
+        <input type="search" id="acuSearch" class="acusearch" placeholder="搜索穴名 / 拼音 / 编号，如 足三里 ST36">
+        <div class="chips" id="acuRegionBar"></div>
+        <div class="acucount">共 <b id="acuCount">361</b> 穴 · 点选查看详情，点 3D 标记可定位</div>
+        <div id="acuList" class="aculist"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">穴位详情</div>
+        <div class="detail" id="acuDetail"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">十二经脉 <span style="text-transform:none;letter-spacing:0">（左：左脉位 / 右：右脉位）</span></div>
+        <div id="merList"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">环周详解</div>
+        <div class="detail" id="circDetail"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">寸口 · 人迎 双诊</div>
+        <svg id="pulseSvg" viewBox="0 0 300 140"></svg>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">书本三题 <span style="text-transform:none;letter-spacing:0">五输 · 根结 · 根溜注入</span></div>
+        <div class="chips" id="theoryBar"></div>
+        <div class="detail" id="theoryDetail" style="margin-top:8px"></div>
+      </div>
+
+      <div class="sec">
+        <div class="sec-t">显示选项</div>
+        <div class="toggle"><span>别络穴开阖标记</span><div class="sw on" id="btnBie"></div></div>
+        <div class="toggle"><span>经脉名称标签</span><div class="sw on" id="btnLabels"></div></div>
+        <div class="toggle"><span>流向箭头</span><div class="sw on" id="btnArrow"></div></div>
+        <div class="toggle"><span>人体示意体块</span><div class="sw on" id="btnBody"></div></div>
+        <div class="toggle"><span>左右镜像中面</span><div class="sw on" id="btnMirror"></div></div>
+        <div class="toggle"><span>361 穴标记</span><div class="sw on" id="btnAcu"></div></div>
+        <div class="toggle"><span>任督二脉左右升降珠</span><div class="sw on" id="btnRendu"></div></div>
+        <div class="toggle"><span>五输穴（井荥俞经合）</span><div class="sw" id="btnWushu"></div></div>
+        <div class="toggle"><span>根结 · 根溜注入</span><div class="sw" id="btnGen"></div></div>
+      </div>
+
+    </div>
+  </aside>
+
+  <!-- ============ CENTER ============ -->
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div id="labels"></div>
+    <div id="theoryLabels"></div>
+    <div id="viewbar">
+      <button class="vbtn" data-view="front" title="正面">正</button>
+      <button class="vbtn" data-view="side"  title="侧面">侧</button>
+      <button class="vbtn" data-view="back"  title="背面">背</button>
+      <button class="vbtn" data-view="top"   title="俯视">俯</button>
+      <button class="vbtn" data-view="head"  title="头面近景">头</button>
+      <button class="vbtn" data-view="wrist" title="肘腕交换区">腕</button>
+      <button class="vbtn" data-view="ankle" title="膝踝交换区">踝</button>
+    </div>
+    <div id="legend">
+      <span><i class="cool"></i>三阴（厥阴·少阴·太阴）</span>
+      <span><i class="warm"></i>三阳（少阳·太阳·阳明）</span>
+      <span><i class="pk"></i>经气流动光脉冲</span>
+      <span><i class="book"></i>十五别络：实心 = 原文明载</span>
+      <span><i class="infer"></i>十五别络：空心 = 通例推演</span>
+      <span><i class="dash"></i>体内分支（示意）</span>
+      <span><i class="ws"></i>五输穴（按五行着色）</span>
+      <span><i class="gen"></i>根结 / 根溜注入</span>
+    </div>
+    <div id="hint">
+      拖动旋转 · 滚轮缩放 · 点选经脉或环周可聚焦<br>
+      <b>观察要点</b>：同一只手上的阴经与阳经，脉冲方向<b>相反</b>；左右两侧脉冲<b>也相反</b>。
+    </div>
+    <div id="mirrorNote">
+      <span class="ax">虚线 = 镜面对称轴</span>，左右两列几何镜像；每象限 = 一条<b>十二经大环</b>（三条分支经脉接续）；
+      <b>上排 = 正运</b>（亮），<em>下排 = 负运</em>（暗、方向全反）
+    </div>
+    <div id="tip">
+      <button id="tipClose" title="关闭" aria-label="关闭">×</button>
+      <h3>十二经脉 · 正负双向运动</h3>
+      <p>十二经首尾相接成一条闭合大环，<br>点"环周"按钮可高亮大环中对应的 4 经。</p>
+      <span class="k">拖动旋转</span><span class="k">点击环周聚焦</span><span class="k">切换相位看左右反转</span>
+    </div>
+  </main>
+
+  <!-- ============ RIGHT ============ -->
+  <aside class="panel rail">
+    <div class="ph">
+      <h2>学习路径</h2>
+      <p>七步看懂正负双向运动</p>
+    </div>
+    <div class="pb">
+      <div class="sec" id="steps"></div>
+      <div class="sec">
+        <div class="sec-t">原文依据</div>
+        <div class="quote" id="quoteBox">《灵枢·经脉篇》：手之三阴从胸走手，手之三阳从手走头，足之三阳从头走足，足之三阴从足走腹。</div>
+        <div class="note"><b>书中自陈</b>：明此机理前依古方治病有效率约六成，明理后自述达九成以上。此为作者自述，无对照组数据，读时须存疑。</div>
+      </div>
+      <div class="sec">
+        <div class="sec-t">模型参数</div>
+        <dl class="kv" id="kvBox"></dl>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="body-mesh-posed.js"></script>
+<script src="eye-mesh.js"></script>
+<script src="acupoints.js"></script>
+<script src="acu-pins.js"></script>
+<script src="acu-pins-left.js"></script>
+<script src="acu-rendu.js"></script>
+<script src="meridian-tube.js"></script>
+<script src="body-stage.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

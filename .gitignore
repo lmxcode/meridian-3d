@@ -1,0 +1,21 @@
+# 只发布站点与说明文档：顶层白名单，其余一律忽略
+/*
+!/.gitignore
+!/.gitattributes
+!/.github/
+!/meridian-3d/
+!/README.md
+!/LICENSE
+!/docs/
+
+# 说明：以下开发中间物留在本地，不进仓库
+# tools/       Blender 4.5 与 HBM 源包
+# raw/         原始抓取页面、顶点缓存、体检输出、原书还原文本
+# shots/       各轮截图
+# node_modules/ 截图/体检脚本的依赖
+# .workbuddy/  助手工作区记录
+# 根目录 *.py / *.js / *.miora 为生成与体检脚本、画布记录
+
+# 系统杂项
+.DS_Store
+Thumbs.db

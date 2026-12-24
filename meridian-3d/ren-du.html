@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>任督二脉 · 中线穴位贴体学习</title>
+<style>
+:root{--bg:#101413;--panel:#18201e;--line:#30413b;--text:#edf2ed;--muted:#9aaba3;--soft:#6f8078;--green:#75d6ae;--green2:#b7f1d6;--warm:#d8b58c}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}body{overflow:hidden;background:var(--bg);color:var(--text);font:13px/1.65 "PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}button{cursor:pointer}
+#app{height:100vh;display:grid;grid-template-columns:322px minmax(0,1fr);gap:1px;background:var(--line)}
+.panel{min-height:0;background:var(--panel);display:flex;flex-direction:column}
+.brand{padding:20px 20px 14px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--green);font-size:10px;letter-spacing:2px;font-weight:600}
+h1{font-size:21px;font-weight:600;letter-spacing:1px;margin:5px 0 3px}.sub{color:var(--muted);font-size:12px}
+.pilot{display:inline-flex;margin-top:10px;padding:3px 9px;border:1px solid #426555;border-radius:20px;color:var(--green2);font-size:10px}
+.pagelinks{display:flex;gap:6px;margin-top:9px}.pagelinks a{color:var(--muted);text-decoration:none;font-size:10px;padding:2px 8px;border:1px solid #2e3f38;border-radius:12px}.pagelinks a:hover{color:var(--green2);border-color:#4a6c5a}
+#merList{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:12px 14px 4px}
+.mer-btn{display:flex;align-items:center;gap:6px;padding:7px 9px;background:#131b18;border:1px solid #2b3a34;border-radius:7px;color:var(--muted);font-size:11px;transition:.15s}
+.mer-btn:hover{border-color:#3f5c4e;color:var(--text)}
+.mer-btn.active{background:#20302a;border-color:var(--mc);color:#eaf5ee}
+.mer-btn i{width:7px;height:7px;border-radius:50%;background:var(--mc);flex:0 0 auto;opacity:.55}
+.mer-btn.active i{opacity:1;box-shadow:0 0 8px var(--mc)}
+.mer-btn b{font-weight:500}.mer-btn em{margin-left:auto;font-style:normal;font-size:9px;color:var(--soft)}
+.panel-scroll{padding:10px 14px 28px;overflow:auto;min-height:0;scrollbar-width:thin;scrollbar-color:#41574d transparent}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:8px 5px 9px;color:var(--muted);font-size:11px;letter-spacing:1px}.section-title span{letter-spacing:0;color:var(--soft);font-size:10px}
+#pointList{display:flex;flex-direction:column;gap:4px}
+.point-row{display:grid;grid-template-columns:27px 46px 1fr 27px;align-items:center;gap:7px;width:100%;padding:7px 9px;text-align:left;color:var(--text);background:transparent;border:1px solid transparent;border-radius:8px;transition:.15s}
+.point-row:hover{background:#213029;border-color:#365043}.point-row.active{background:#233b30;border-color:#54866d}.point-row .num{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#2b3a34;color:var(--green2);font-size:10px}.point-row.active .num{background:var(--green);color:#13251c;font-weight:700}.point-row .name{font-size:14px}.point-row .py{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.point-row .code{font-size:9px;color:var(--soft);text-align:right}
+#detail{margin:14px 4px 0;padding:14px;background:#131b18;border:1px solid var(--line);border-radius:10px;min-height:180px}
+#detail h2{font-size:18px;font-weight:600;display:flex;align-items:baseline;gap:8px}#detail h2 small{font-size:10px;color:var(--green);font-weight:400}#detail .en{color:var(--soft);font-size:10px;margin-bottom:10px}#detail p{color:var(--muted);font-size:11px;line-height:1.75}#detail .loc-label{color:var(--warm);font-size:10px;margin-bottom:3px}.tags{display:flex;gap:5px;margin:9px 0}.tags span{font-size:9px;padding:2px 7px;border:1px solid #385047;border-radius:5px;color:var(--muted)}
+.notice{margin:14px 4px 0;padding:11px 12px;border-left:2px solid #8b7559;background:#211f19;color:#b9ab97;font-size:10px;line-height:1.65}
+#stage{position:relative;min-width:0;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,#29332f 0,#171e1b 48%,#101413 100%)}
+#gl{display:block;width:100%;height:100%;touch-action:none}#overlay{position:absolute;inset:0;pointer-events:none;overflow:hidden}#leaders{position:absolute;inset:0;width:100%;height:100%;overflow:visible}#leaders line{stroke:#83bda2;stroke-width:1;opacity:.42}
+.stage-head{position:absolute;left:24px;top:20px;z-index:4;pointer-events:none}.stage-head h2{font-size:15px;font-weight:500;letter-spacing:.6px}.stage-head p{color:var(--muted);font-size:10px;margin-top:2px}
+#viewbar{position:absolute;top:16px;right:16px;z-index:5;display:flex;gap:4px;padding:5px;background:#151d1adf;border:1px solid #34473f;border-radius:10px;backdrop-filter:blur(10px)}
+.view-btn,.tool-btn{border:1px solid transparent;background:transparent;color:var(--muted);border-radius:6px;padding:6px 9px;font-size:11px;transition:.15s}.view-btn:hover,.tool-btn:hover{color:var(--text);background:#2a3832}.view-btn.active,.tool-btn.active{color:var(--green2);background:#2b4438;border-color:#456c59}
+#tools{position:absolute;right:16px;bottom:18px;z-index:5;display:flex;gap:5px;padding:5px;background:#151d1adf;border:1px solid #34473f;border-radius:10px;backdrop-filter:blur(10px)}
+#status{position:absolute;left:20px;bottom:18px;z-index:4;display:flex;gap:14px;align-items:center;padding:8px 12px;border:1px solid #34473f;border-radius:9px;background:#151d1acc;color:var(--muted);font-size:10px;backdrop-filter:blur(10px)}#status i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:5px}#status b{color:var(--green2);font-weight:500}
+.acu-label{position:absolute;top:0;left:0;pointer-events:auto;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;background:#17201ded;border:1px solid var(--mc,#4d6c5d);border-radius:16px;color:#e6f0e9;box-shadow:0 3px 12px #0004;transform:translate(-50%,-50%);font-size:10px;backdrop-filter:blur(6px)}
+.acu-label .ln{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--mc,#73d3ab);color:#13251c;font-size:9px;font-weight:700;filter:saturate(.9)}
+.acu-label:hover,.acu-label.active{border-color:#e8fff3;background:#263b30}.acu-label.hidden{display:none}
+.acu-label.compact{padding:3px;border-radius:50%}
+.acu-label.compact span:not(.ln){display:none}
+.acu-label.compact .ln{width:19px;height:19px}
+#hoverTip{position:absolute;z-index:8;display:none;pointer-events:none;padding:5px 9px;background:#101814ed;border:1px solid #5a7b69;border-radius:6px;color:#eef7f0;font-size:11px;transform:translate(12px,12px)}
+#loading{position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#151c19;color:var(--muted);font-size:12px;letter-spacing:1px;transition:opacity .3s}#loading.done{opacity:0;pointer-events:none}
+#selfcheck{display:none}
+@media(max-width:960px){#app{grid-template-columns:268px minmax(0,1fr)}.brand{padding:15px}.panel-scroll{padding:8px}.point-row{grid-template-columns:25px 40px 1fr 25px;padding:7px 5px}.stage-head{left:14px}.stage-head p{display:none}#viewbar{right:8px;top:8px;flex-wrap:wrap;max-width:246px;justify-content:flex-end}.view-btn,.tool-btn{padding:5px 7px}#status{left:8px;bottom:8px}#status .desktop{display:none}#tools{right:8px;bottom:8px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside class="panel">
+    <div class="brand">
+      <div class="eyebrow">MERIDIAN STUDY · REN &amp; DU</div>
+      <h1>任脉</h1>
+      <div class="sub">会阴 → 承浆 · 上行</div>
+      <div class="pilot">阴脉之海 · 24 穴 · 中线贴体</div>
+      <div class="pagelinks"><a href="arm-six.html">上肢六经</a><a href="leg-six.html">下肢六经</a><a href="index.html">十二经总览</a></div>
+    </div>
+    <div id="merList"></div>
+    <div class="panel-scroll">
+      <div class="section-title">经穴顺序 <span>点击定位 / 再点取消</span></div>
+      <div id="pointList"></div>
+      <div id="detail"></div>
+      <div class="notice">《黄帝内经十二经脉秘与应用》第五章：任、督二脉各是两条经脉相合并，呈左右各自不同的升、降运动机能；任脉属阴却与足三阴经运动相反，督脉属阳却与足三阳经运动相反（排斥性反作用）。本页以正中线左右两条并行线表示“二脉合并”，升降珠按此反向规律流转（右侧正运：任脉下行、督脉上行；左侧相反）。穴位沿中线体表定位，为合并后的示意位置。</div>
+      <div class="notice">学习示意，不作为临床取穴或针刺依据。点位按通用成人骨度与体表标志校准，个体仍需结合解剖标志判断。</div>
+    </div>
+  </aside>
+  <main id="stage">
+    <canvas id="gl"></canvas>
+    <div class="stage-head"><h2>任脉体表循行</h2><p>前正中线 · 左右双线合并贴体 · 升降珠随正运流转</p></div>
+    <div id="viewbar">
+      <button class="view-btn active" data-view="front">正面</button>
+      <button class="view-btn" data-view="abdomen">腹</button>
+      <button class="view-btn" data-view="chest">胸</button>
+      <button class="view-btn" data-view="headFront">头面</button>
+      <button class="view-btn" data-view="neck">颈前</button>
+      <button class="view-btn" data-view="back">背面</button>
+      <button class="view-btn" data-view="lowBack">腰</button>
+      <button class="view-btn" data-view="midBack">背</button>
+      <button class="view-btn" data-view="upBack">肩背</button>
+      <button class="view-btn" data-view="headBack">头后</button>
+      <button class="view-btn" data-view="headSide">侧面</button>
+    </div>
+    <div id="overlay"><svg id="leaders"></svg><div id="hoverTip"></div></div>
+    <div id="status"><span><i></i><b id="sideStatus">上行</b> · 24 穴</span><span class="desktop">拖动旋转 · 滚轮缩放 · 点击穴位</span></div>
+    <div id="tools">
+      <button class="tool-btn active" id="labelsBtn">穴名</button>
+      <button class="tool-btn active" id="dualBtn" title="左右两条并行线 + 升降珠（右任降·右督升；左任升·左督降）">左右升降</button>
+      <button class="tool-btn" id="bodyBtn">隐藏人体</button>
+    </div>
+    <div id="loading">正在校准任督二脉中线穴位…</div>
+    <pre id="selfcheck"></pre>
+  </main>
+</div>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script src="body-mesh-posed.js"></script>
+<script src="eye-mesh.js"></script>
+<script src="acupoints.js"></script>
+<script src="meridian-tube.js"></script>
+<script src="body-stage.js"></script>
+<script src="acu-rendu.js"></script>
+<script src="ren-du.js"></script>
+</body>
+</html>

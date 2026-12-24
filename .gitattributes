@@ -1,0 +1,5 @@
+# 统一以 LF 存储，检出时也不做换行转换
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.webp binary
