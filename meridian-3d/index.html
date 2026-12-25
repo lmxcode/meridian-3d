@@ -162,11 +162,6 @@
   #mirrorNote b{color:#8ff0d8}
   #mirrorNote em{font-style:normal;color:#ff9aab}
   #mirrorNote .ax{color:#a8c4ff}
-  .sidelabel{position:absolute;top:0;left:0;pointer-events:none;white-space:nowrap;
-    font-size:10.5px;font-weight:600;letter-spacing:.6px;padding:3px 9px;border-radius:20px;
-    background:rgba(8,13,26,.82);border:1px solid var(--line);backdrop-filter:blur(6px)}
-  .sidelabel.pos{color:#8ff0d8;border-color:rgba(125,227,200,.42)}
-  .sidelabel.neg{color:#ff9aab;border-color:rgba(255,84,112,.42)}
   #viewbar{position:absolute;top:12px;right:12px;display:flex;flex-direction:column;gap:6px;z-index:4}
   .vbtn{width:38px;height:30px;border-radius:8px;border:1px solid var(--line2);background:rgba(14,21,38,.75);
     color:var(--txt2);font:inherit;font-size:11px;cursor:pointer;transition:.16s;backdrop-filter:blur(8px)}
@@ -196,7 +191,20 @@
   .theory-tag.knot b{color:#ffc94d}
   .theory-tag.bie{border-style:dashed;color:#c9d4ea}
   .theory-tag.bie b{color:#aebcd8}
-  #hint{position:absolute;right:14px;bottom:14px;z-index:4;max-width:270px;padding:10px 13px;border-radius:10px;
+  #tlCorner{position:absolute;left:14px;top:14px;z-index:4;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:270px}
+  #phaseLegend{display:flex;align-items:center;gap:14px;padding:7px 12px;border-radius:10px;
+    background:rgba(12,18,33,.72);border:1px solid var(--line);backdrop-filter:blur(10px);
+    font-size:10.5px;color:var(--txt2);white-space:nowrap}
+  #phaseLegend .pl-item{display:flex;align-items:center;gap:5px}
+  #phaseLegend .pl-item i{width:9px;height:9px;border-radius:50%}
+  #phaseLegend .pl-item.pos i{background:#7de3c8;animation:plPulse 2s ease-in-out infinite}
+  #phaseLegend .pl-item.neg i{background:#ff5470;box-shadow:0 0 7px rgba(255,84,112,.7)}
+  #phaseLegend .pl-item b{font-weight:600}
+  #phaseLegend .pl-item.pos b{color:#8ff0d8}
+  #phaseLegend .pl-item.neg b{color:#ff9aab}
+  #phaseLegend .pl-item em{font-style:normal;color:var(--txt3)}
+  @keyframes plPulse{0%,100%{box-shadow:0 0 6px rgba(125,227,200,.55)}50%{box-shadow:0 0 11px rgba(125,227,200,.95)}}
+  #hint{max-width:270px;padding:10px 13px;border-radius:10px;
     background:rgba(12,18,33,.8);border:1px solid var(--line);font-size:10.5px;color:var(--txt2);
     backdrop-filter:blur(10px);line-height:1.6}
   #hint b{color:var(--acc2)}
@@ -324,11 +332,11 @@
 
       <div class="sec">
         <div class="thesis">
-          <div class="q">十二经脉的运行是<em>阴阳双向、左右对立</em>的<em>正负双运</em>；<s>《灵枢》只说了其中一面的"正运机理"。</s></div>
+          <div class="q">十二经脉的运行是<em>阴阳双向、左右对立</em>的<em>正负双运</em>；<s>《素问》《灵枢》只说了人体一个侧面的"正运机理"。</s></div>
           <ul>
-            <li>同一侧：<b>手三阴与手三阳方向相反</b>，回旋不过肘</li>
-            <li>左右两侧：<b>一正一负，同步反向</b></li>
-            <li>三道<b>大循环周</b>，对应脉诊<b>一/二/三倍</b></li>
+            <li>同一侧：<b>手三阴与手三阳方向相反</b>（不过肘）；<b>足三阴与足三阳方向相反</b>（不过膝）</li>
+            <li>左右两侧：<b>一正一负，同速反向</b></li>
+            <li>三道<b>大循环周</b>，对应脉诊<b>三 / 二 / 一倍</b></li>
           </ul>
         </div>
       </div>
@@ -346,7 +354,7 @@
         <button class="btn" id="btnMirrorStage" style="margin-top:7px">⇋ 镜像对照台（左右对照 · 上下对照）</button>
       <div class="chips"><span class="chip">每象限 = 十二经一条大环</span><span class="chip">虚线段 = 三条分支经脉</span></div>
       <div class="hint" id="mirrorHint" style="display:none;text-align:left;padding:8px 4px 2px">
-        上排 = 正运走向（手三阴向下·手三阳向上；足三阳向下·足三阴向上）<br>下排 = 负运（方向全部反转）<br>左右两列 = 人体左 / 右侧 · 每象限一条十二经大环
+        上排 = 正运走向（手三阴胸→手·手三阳手→头；足三阳头→足·足三阴足→腹）<br>下排 = 负运（方向全部反转）<br>左右两列 = 人体左 / 右侧 · 每象限一条十二经大环<br>实际人体同一时刻取对角：左上+右下，或右上+左下
       </div>
         <div style="margin-top:9px">
           <div class="toggle"><span>流速</span><span id="speedVal" class="kv dd">1.0×</span></div>
@@ -355,7 +363,7 @@
       </div>
 
       <div class="sec">
-        <div class="sec-t">三道大循环周</div>
+        <div class="sec-t">三道大循环周 <span style="text-transform:none;letter-spacing:0">（每侧）</span></div>
         <div class="chips" id="circBar"></div>
       </div>
 
@@ -404,7 +412,6 @@
         <div class="toggle"><span>经脉名称标签</span><div class="sw on" id="btnLabels"></div></div>
         <div class="toggle"><span>流向箭头</span><div class="sw on" id="btnArrow"></div></div>
         <div class="toggle"><span>人体示意体块</span><div class="sw on" id="btnBody"></div></div>
-        <div class="toggle"><span>左右镜像中面</span><div class="sw on" id="btnMirror"></div></div>
         <div class="toggle"><span>361 穴标记</span><div class="sw on" id="btnAcu"></div></div>
         <div class="toggle"><span>任督二脉左右升降珠</span><div class="sw on" id="btnRendu"></div></div>
         <div class="toggle"><span>五输穴（井荥俞经合）</span><div class="sw" id="btnWushu"></div></div>
@@ -438,13 +445,19 @@
       <span><i class="ws"></i>五输穴（按五行着色）</span>
       <span><i class="gen"></i>根结 / 根溜注入</span>
     </div>
-    <div id="hint">
-      拖动旋转 · 滚轮缩放 · 点选经脉或环周可聚焦<br>
-      <b>观察要点</b>：同一只手上的阴经与阳经，脉冲方向<b>相反</b>；左右两侧脉冲<b>也相反</b>。
+    <div id="tlCorner">
+      <div id="phaseLegend">
+        <span class="pl-item pos"><i></i><em id="plPosSide">右侧</em><b>正运</b></span>
+        <span class="pl-item neg"><i></i><em id="plNegSide">左侧</em><b>负运</b></span>
+      </div>
+      <div id="hint">
+        拖动旋转 · 滚轮缩放 · 点选经脉或环周可聚焦<br>
+        <b>观察要点</b>：同一只手上的阴经与阳经，脉冲方向<b>相反</b>；左右两侧脉冲<b>也相反</b>。
+      </div>
     </div>
     <div id="mirrorNote">
       <span class="ax">虚线 = 镜面对称轴</span>，左右两列几何镜像；每象限 = 一条<b>十二经大环</b>（三条分支经脉接续）；
-      <b>上排 = 正运</b>（亮），<em>下排 = 负运</em>（暗、方向全反）
+      <b>上排 = 正运</b>（亮），<em>下排 = 负运</em>（暗、方向全反）；实际同一时刻取对角（左上+右下 或 右上+左下）
     </div>
     <div id="tip">
       <button id="tipClose" title="关闭" aria-label="关闭">×</button>
@@ -464,7 +477,7 @@
       <div class="sec" id="steps"></div>
       <div class="sec">
         <div class="sec-t">原文依据</div>
-        <div class="quote" id="quoteBox">《灵枢·经脉篇》：手之三阴从胸走手，手之三阳从手走头，足之三阳从头走足，足之三阴从足走腹。</div>
+        <div class="quote" id="quoteBox">《灵枢·逆顺肥瘦》：手之三阴从胸走手，手之三阳从手走头，足之三阳从头走足，足之三阴从足走腹。</div>
         <div class="note"><b>书中自陈</b>：明此机理前依古方治病有效率约六成，明理后自述达九成以上。此为作者自述，无对照组数据，读时须存疑。</div>
       </div>
       <div class="sec">

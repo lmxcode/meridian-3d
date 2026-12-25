@@ -8,8 +8,8 @@
  */
 (function(){
 window.RENDU_INFO={
- CV:{cn:'任脉',ab:'任脉',short:'阴脉之海',el:'',color:0x6fd6ae,range:'会阴 → 承浆',dir:'上行',nv:24},
- GV:{cn:'督脉',ab:'督脉',short:'阳脉之海',el:'',color:0xe6c36d,range:'长强 → 龈交',dir:'上行',nv:28}
+ CV:{cn:'任脉',ab:'任脉',short:'诸阴经脉之海',el:'',color:0x6fd6ae,range:'会阴 → 承浆',dir:'右降左升',nv:24},
+ GV:{cn:'督脉',ab:'督脉',short:'诸阳经脉之会',el:'',color:0xe6c36d,range:'长强 → 龈交',dir:'右升左降',nv:28}
 };
 
 /* view: 选中该穴时的近景视角；off: 标签屏幕偏移（像素，沿中线左右交替） */

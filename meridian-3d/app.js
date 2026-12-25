@@ -146,10 +146,10 @@
    * 第九章明载开阖极性的只有脾/胃/肺/大肠四对：公孙反运开、丰隆正运开、列缺正运开、偏历反运开。
    * src: 'book' 原文明载（实心）/ 'infer' 依全书通例推演（空心）。位置直接取同名穴 pin，与 361 穴标记严格同点。 */
   const BIE = [
-    { m:'LU', n:'列缺', code:'LU7',  openPol:true,  src:'book',  rule:'肺经正运则列缺开、大肠络闭；反运则反之（本书第九章明载）' },
-    { m:'LI', n:'偏历', code:'LI6',  openPol:false, src:'book',  rule:'大肠经正运则缺盆"络肺"开、偏历闭；反运则偏历开、络闭（本书第九章明载）' },
-    { m:'SP', n:'公孙', code:'SP4',  openPol:false, src:'book',  rule:'脾经正运则公孙关、属脾络胃开；反运则公孙开、络闭（本书第九章明载）' },
-    { m:'ST', n:'丰隆', code:'ST40', openPol:true,  src:'book',  rule:'胃经正运则丰隆开、属胃络脾闭；反运则反之（本书第九章明载）' },
+    { m:'LU', n:'列缺', code:'LU7',  openPol:true,  src:'book',  rule:'肺经正运则列缺开、中焦下络大肠之脉闭；反运则反之（本书第九章明载）' },
+    { m:'LI', n:'偏历', code:'LI6',  openPol:false, src:'book',  rule:'大肠经正运则缺盆内“络肺”之脉开、偏历闭；反运则偏历开、络肺闭（本书第九章明载）' },
+    { m:'SP', n:'公孙', code:'SP4',  openPol:false, src:'book',  rule:'脾经正运则“属脾络胃”之脉开、公孙闭；反运则公孙开、属脾络胃闭（本书第九章明载）' },
+    { m:'ST', n:'丰隆', code:'ST40', openPol:true,  src:'book',  rule:'胃经正运则丰隆开、“属胃络脾”之脉闭；反运则属胃络脾开、丰隆闭（本书第九章明载）' },
     { m:'SP', n:'大包', code:'SP21', openPol:null,  src:'book',  rule:'脾之大络（本书第四章十五别络）；开阖极性未明载' },
     { m:'CV', n:'尾翳（鸠尾）', code:'CV15', openPol:null, src:'book', rule:'任脉之别"尾翳"（本书第四章十五别络）；开阖极性未明载' },
     { m:'GV', n:'长强', code:'GV1',  openPol:null,  src:'book',  rule:'督脉之别"长强"（本书第四章十五别络）；开阖极性未明载' },
@@ -170,7 +170,7 @@
     revT:1,             // 相位翻转动画进度
     playing:true,
     speed:1,
-    showBie:true, showLabels:true, showArrow:true, showBody:true, showMirror:true,
+    showBie:true, showLabels:true, showArrow:true, showBody:true,
     showAcu:true,        // 穴位标记显隐
     showRendu:true,      // 任督二脉左右升降珠
     showWushu:false,     // 五输穴图层（井荥俞经合·阳经加原）
@@ -250,35 +250,6 @@
     scene.add(bodyGroup);
   }
   if (window.MeridianTube && window.BODY_MESH) MT = window.MeridianTube.create(THREE, window.BODY_MESH);
-
-  /* 左右镜像中面 */
-  const mirrorPlane = new THREE.Mesh(new THREE.PlaneGeometry(1.6,2.2),
-    new THREE.MeshBasicMaterial({ color:0x4d7fd6, transparent:true, opacity:0.05,
-      side:THREE.DoubleSide, depthWrite:false }));
-  mirrorPlane.position.set(0,1.0,0); mirrorPlane.renderOrder=2; scene.add(mirrorPlane);
-
-  /* 正运 / 负运 侧标（左右两根竖条，颜色随相位切换） */
-  const sideBars = [];
-  const sideBarLabels = [];
-  for (const s of [1,-1]) {
-    const g = new THREE.Group();
-    /* 竖条高度贴合人体范围（y ≈ 0.05 ~ 1.72），不越出画外 */
-    const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.009,0.009,1.66,10),
-      new THREE.MeshBasicMaterial({ color:0x7de3c8, transparent:true, opacity:0.55, blending:THREE.AdditiveBlending, depthWrite:false }));
-    bar.position.y = 0.88; g.add(bar);
-    const cap = new THREE.Mesh(new THREE.SphereGeometry(0.026,14,10),
-      new THREE.MeshBasicMaterial({ color:0x7de3c8, transparent:true, opacity:0.8, blending:THREE.AdditiveBlending, depthWrite:false }));
-    cap.position.y = 1.73; g.add(cap);
-    g.position.x = s*0.50; scene.add(g);
-    sideBars.push({ g, bar, cap, side:s });
-
-    /* 侧标文字：说明这根竖条代表哪一侧当前处于正运 */
-    const lb = document.createElement('div');
-    lb.className = 'sidelabel';
-    lb.textContent = '正运';
-    labelLayer.appendChild(lb);
-    sideBarLabels.push({ el:lb, side:s });
-  }
 
   /* 肘 / 膝：阴阳经气交换带（"手不过肘，足不过膝"） */
   const hingeMarks = [];
@@ -858,7 +829,7 @@
   const MINI_ORDER = ['LU','LI','ST','SP','HT','SI','BL','KI','PC','TE','GB','LR'];
   const MINI_SEAMS = [['SP','HT'],['KI','PC'],['LR','LU']];
   /* 镜像台线稿缩放与四象限布点
-   * 上排 = 正运（阳经循行方向），下排 = 负运（方向全反）
+   * 上排 = 正运（手三阴胸→手·手三阳手→头；足三阳头→足·足三阴足→腹），下排 = 负运（方向全反）
    * 左列 = 左侧半躯干，右列 = 右侧半躯干，两列互为几何镜像
    * tOff = 象限标题相对象限中心的竖直偏移（正数在上、负数在下）
    */
@@ -950,38 +921,41 @@
   })();
 
   /* ===================== 8e. 书本三题图层：五输穴 / 根结 / 根溜注入 =====================
-   * ① 五输穴（《灵枢·本输》，本书第十一、十二章）：十二经肘膝以下 井→荥→俞→经→合，
+   * ① 五输穴（《灵枢·本输》，本书第十一章）：十二经肘膝以下 井→荥→俞→经→合，
    *    阳经另加"原"（六腑六俞）。本书以左右正负运动化解"出井入合"矛盾：
    *    阳经正运 井→合、反运 合→井；阴经正运 合→井、反运 井→合。
-   * ② 根结（《灵枢·根结》，本书第二章、第十二章）：足六经 根在趾端、结在头胸；
-   *    本书指出足三阳"根在足、结在头"与"从头走足"相违，称根结矛盾。
+   * ② 根结（《灵枢·根结》，本书第一章、第十二章）：足六经 根在趾端、结在头面胸腹；
+   *    本书指出足三阳"根在足、结在头"与"从头走足"相违，称根结矛盾；
+   *    足三阴正运上升至结、负运下降至根；足三阳正运下降至根、负运上升至结。
    * ③ 根溜注入（《灵枢·根结》，本书第六章）：手足三阳经 根→溜→注→入 四步；
    *    手三阳正运上行时由扶突/天窗/天牖入，足三阳反运上行时由人迎/天柱/天容入；
    *    原文另载别入：手阳明偏历、足阳明丰隆（"入于扶突，偏历也""入于人迎、丰隆也"）。
    * ----------------------------------------------------------------------------- */
+  /* 原穴（阳经）无五行配属：第三位留空，着色取中性色 */
   const WUSHU = [
     { id:'LU', yin:true,  pts:[['LU11','井','木'],['LU10','荥','火'],['LU9','俞','土'],['LU8','经','金'],['LU5','合','水']] },
-    { id:'LI', yin:false, pts:[['LI1','井','金'],['LI2','荥','水'],['LI3','俞','木'],['LI4','原','土'],['LI5','经','火'],['LI11','合','土']] },
-    { id:'ST', yin:false, pts:[['ST45','井','金'],['ST44','荥','水'],['ST43','俞','木'],['ST42','原','土'],['ST41','经','火'],['ST36','合','土']] },
+    { id:'LI', yin:false, pts:[['LI1','井','金'],['LI2','荥','水'],['LI3','俞','木'],['LI4','原',''],['LI5','经','火'],['LI11','合','土']] },
+    { id:'ST', yin:false, pts:[['ST45','井','金'],['ST44','荥','水'],['ST43','俞','木'],['ST42','原',''],['ST41','经','火'],['ST36','合','土']] },
     { id:'SP', yin:true,  pts:[['SP1','井','木'],['SP2','荥','火'],['SP3','俞','土'],['SP5','经','金'],['SP9','合','水']] },
     { id:'HT', yin:true,  pts:[['HT9','井','木'],['HT8','荥','火'],['HT7','俞','土'],['HT4','经','金'],['HT3','合','水']] },
-    { id:'SI', yin:false, pts:[['SI1','井','金'],['SI2','荥','水'],['SI3','俞','木'],['SI4','原','土'],['SI5','经','火'],['SI8','合','土']] },
-    { id:'BL', yin:false, pts:[['BL67','井','金'],['BL66','荥','水'],['BL65','俞','木'],['BL64','原','土'],['BL60','经','火'],['BL40','合','土']] },
+    { id:'SI', yin:false, pts:[['SI1','井','金'],['SI2','荥','水'],['SI3','俞','木'],['SI4','原',''],['SI5','经','火'],['SI8','合','土']] },
+    { id:'BL', yin:false, pts:[['BL67','井','金'],['BL66','荥','水'],['BL65','俞','木'],['BL64','原',''],['BL60','经','火'],['BL40','合','土']] },
     { id:'KI', yin:true,  pts:[['KI1','井','木'],['KI2','荥','火'],['KI3','俞','土'],['KI7','经','金'],['KI10','合','水']] },
     { id:'PC', yin:true,  pts:[['PC9','井','木'],['PC8','荥','火'],['PC7','俞','土'],['PC5','经','金'],['PC3','合','水']] },
-    { id:'TE', yin:false, pts:[['TE1','井','金'],['TE2','荥','水'],['TE3','俞','木'],['TE4','原','土'],['TE6','经','火'],['TE10','合','土']] },
-    { id:'GB', yin:false, pts:[['GB44','井','金'],['GB43','荥','水'],['GB41','俞','木'],['GB40','原','土'],['GB38','经','火'],['GB34','合','土']] },
+    { id:'TE', yin:false, pts:[['TE1','井','金'],['TE2','荥','水'],['TE3','俞','木'],['TE4','原',''],['TE6','经','火'],['TE10','合','土']] },
+    { id:'GB', yin:false, pts:[['GB44','井','金'],['GB43','荥','水'],['GB41','俞','木'],['GB40','原',''],['GB38','经','火'],['GB34','合','土']] },
     { id:'LR', yin:true,  pts:[['LV1','井','木'],['LV2','荥','火'],['LV3','俞','土'],['LV4','经','金'],['LV8','合','水']] }
   ];
   const ELEM_COLOR = { 木:0x6fe39a, 火:0xff6f7f, 土:0xf3c766, 金:0xe9f0ff, 水:0x5cb9ff };
-  /* 根结：根用穴位本身，结用就近体表穴位承载（命门=目内眦 睛明、颡大=额角 头维、窗笼=耳中 听宫…） */
+  const YUAN_COLOR = 0xcfd8e8;
+  /* 根结：根用穴位本身，结用就近体表穴位承载（命门=目内眦 睛明、颡大=额角 头维、窗笼=耳中 听宫、玉英=玉堂…） */
   const GENJIE = [
     { m:'BL', root:'BL67', rootName:'至阴', knot:'BL1',  knotName:'命门（目内眦）', ky:'命门' },
     { m:'GB', root:'GB44', rootName:'窍阴', knot:'SI19', knotName:'窗笼（耳中）',   ky:'窗笼' },
     { m:'ST', root:'ST45', rootName:'厉兑', knot:'ST8',  knotName:'颡大（额角）',   ky:'颡大' },
     { m:'SP', root:'SP1',  rootName:'隐白', knot:'CV12', knotName:'太仓（中脘）',   ky:'太仓' },
     { m:'KI', root:'KI1',  rootName:'涌泉', knot:'CV23', knotName:'廉泉（舌下）',   ky:'廉泉' },
-    { m:'LR', root:'LV1',  rootName:'大敦', knot:'CV17', knotName:'玉英（膻中）',   ky:'玉英' }
+    { m:'LR', root:'LV1',  rootName:'大敦', knot:'CV18', knotName:'玉英（玉堂）',   ky:'玉英' }
   ];
   /* 根溜注入：手足三阳六经；入穴原文：手阳明扶突、足阳明人迎、手太阳天窗、足太阳天柱、手少阳天牖（原文"天聪"）、足少阳天容 */
   const GENLIU = [
@@ -1015,7 +989,7 @@
         const chain = [];
         for (const [code, kind, elem] of e.pts) {
           const p = theoryPin(code, side, 0.0022); if (!p) continue;
-          const hex = ELEM_COLOR[elem] || 0xffffff;
+          const hex = ELEM_COLOR[elem] || YUAN_COLOR;
           const g = new THREE.Group(); g.position.copy(p);
           const core = new THREE.Mesh(coreG, new THREE.MeshBasicMaterial({ color:hex, transparent:true, opacity:0.95, depthWrite:false }));
           const halo = new THREE.Mesh(haloG, new THREE.MeshBasicMaterial({ color:hex, transparent:true, opacity:0.15, blending:THREE.AdditiveBlending, depthWrite:false }));
@@ -1049,7 +1023,7 @@
       const rec = { merId, code, role, side, hex, p, g, core, halo };
       genMarks.push(rec); return rec;
     };
-    /* 根结：根/结成对 + 一条示意弧线（根在趾端、结在头胸——足三阳正合"从头走足"之反） */
+    /* 根结：根/结成对 + 一条示意弧线（根在趾端、结在头面胸腹——足三阳正合"从头走足"之反） */
     for (const gj of GENJIE) for (const side of [1,-1]) {
       addMark(gj.m, gj.root, '根', side, 0x7de3c8, true);
       addMark(gj.m, gj.knot, '结', side, 0xffc94d, true);
@@ -1094,7 +1068,12 @@
     if (S.mirrorMode || !S.theorySel) return;
     const sel = S.theorySel;
     const an = c => (ACU_BY_CODE[c] && ACU_BY_CODE[c].hanzi) || c;
+    const seen = [];
     const add = (kind, text, sub, p, merId, cls) => {
+      /* 根结与根溜注入共用同一根穴、或左右穴在中线重合时只标一次，避免同位标签叠字 */
+      const subTxt = sub || '';
+      if (seen.some(s => s.text === text && s.sub === subTxt && s.p.distanceToSquared(p) < 0.000144)) return;
+      seen.push({ text, sub: subTxt, p: p.clone() });
       const el = document.createElement('div');
       el.className = 'theory-tag ' + cls;
       el.innerHTML = `<b>${text}</b>${sub ? `<span>${sub}</span>` : ''}`;
@@ -1142,16 +1121,33 @@
     }
     if (!live.length) return;
     live.sort((a, b) => a.sy - b.sy);
+    const legendEl = $('#legend');
+    const bottomLimit = legendEl && getComputedStyle(legendEl).display !== 'none'
+      ? legendEl.offsetTop - 12 : h - 14;
+    const hintEl = $('#tlCorner');
+    let hintOb = null;
+    if (hintEl && getComputedStyle(hintEl).display !== 'none') {
+      const cr = canvas.getBoundingClientRect(), r = hintEl.getBoundingClientRect();
+      if (r.width > 0) hintOb = { x: r.left - cr.left + r.width/2, y: r.top - cr.top + r.height/2, w: r.width, h: r.height };
+    }
     const placed = [];
     for (const t of live) {
-      let y = t.sy - 13;
-      for (let g = 0; g < 10; g++) {
-        const hit = placed.find(q => Math.abs(q.x - t.sx) < 46 && Math.abs(q.y - y) < 16);
+      const tw = t.el.offsetWidth || 46, th = t.el.offsetHeight || 20;
+      const sx = Math.max(tw/2 + 4, Math.min(t.sx, w - tw/2 - 4));
+      const baseY = Math.min(t.sy - 13, bottomLimit - th/2 - 2);
+      const pushDir = baseY >= bottomLimit - th - 30 ? -1 : 1;   /* 贴底标签向上避让，避免压进图例 */
+      let y = baseY;
+      for (let g = 0; g < 12; g++) {
+        if (hintOb && Math.abs(hintOb.x - sx) < (hintOb.w + tw)/2 + 6 && Math.abs(hintOb.y - y) < (hintOb.h + th)/2 + 4) {
+          y = hintOb.y + hintOb.h/2 + th/2 + 6; continue;
+        }
+        const hit = placed.find(q => Math.abs(q.x - sx) < (q.w + tw)/2 + 2 && Math.abs(q.y - y) < (q.h + th)/2 + 1);
         if (!hit) break;
-        y = hit.y + 17;
+        y = hit.y + pushDir * ((hit.h + th)/2 + 2);
       }
-      placed.push({ x: t.sx, y });
-      t.el.style.transform = `translate(-50%,-50%) translate(${t.sx}px,${y}px)`;
+      y = Math.max(th/2 + 2, Math.min(y, bottomLimit - th/2 - 2));
+      placed.push({ x: sx, y, w: tw, h: th });
+      t.el.style.transform = `translate(-50%,-50%) translate(${sx}px,${y}px)`;
     }
   }
 
@@ -1462,14 +1458,14 @@
   const STEPS = [
     { t:'一 · 看懂一条大环', d:'十二经首尾相接成一条闭合大环，三道大循环周由三条分支经脉相连；光脉冲沿大环连续流转——"如环之无端"。',
       view:'front', circ:1,
-      q:'《灵枢·本输篇》：明于五输，徐疾所在，屈伸出入，皆有条理。' },
-    { t:'二 · 同侧阴阳相反', d:'同一条手臂上，三阴经向下（胸→手）、三阳经向上（手→头）；阴阳双向回旋不过肘（足经不过膝）。',
+      q:'《灵枢·官能篇》：明于五输，徐疾所在，屈伸出入，皆有条理。' },
+    { t:'二 · 同侧阴阳相反', d:'同一条手臂上，三阴经向下（胸→手）、三阳经向上（手→头）；腿上三阳向下（头→足）、三阴向上（足→腹）；阴阳双向回旋不过肘、不过膝。',
       view:'wrist', circ:null,
       q:'手之三阴从胸走手，手之三阳从手走头。 —— 阴与阳，在同一侧方向相反。' },
     { t:'三 · 左右对立的正负', d:'点"切换相位"：左右两侧的几何是镜像的，但运行方向始终相反，一正一负。',
       view:'front', circ:null,
       q:'左侧手三阴经向指端运行时，右侧手三阴经即向腋窝方向运行。' },
-    { t:'四 · 三环周与脉诊倍数', d:'三道大循环周分别对应脉口与人迎的 3 倍 / 2 倍 / 1 倍之差。',
+    { t:'四 · 三环周与脉诊倍数', d:'每侧三道大循环周分别对应脉口与人迎的 3 倍 / 2 倍 / 1 倍之差。',
       view:'front', circ:2,
       q:'脉口大三倍于人迎者，病在手足太阴阳明；大二倍者少阴太阳；大一倍者厥阴少阳。' },
     { t:'五 · 别络穴的开阖', d:'表里两经的经气在别络穴处交换：开则应时，闭则壅滞（《灵枢》十五别络）。',
@@ -1478,7 +1474,7 @@
     { t:'六 · 五输穴：出井入合', d:'肘膝以下 井→荥→俞→经→合（阳经加原）。阳经正运 井→合、阴经正运 合→井，反运相反——"出井入合"的矛盾由此化解。',
       view:'wrist', circ:null, theory:'wushu', sel:'LU',
       q:'手太阴正运外出，其经气运行到井穴；反运内入，其气运行至合穴。手阳明正运上行，其气运行到合穴；反运下行，至井穴。' },
-    { t:'七 · 根结与根溜注入', d:'足六经根在趾端、结在头胸；手足三阳经根→溜→注→入。足三阳反运上行时由人迎 / 天柱 / 天容别入。',
+    { t:'七 · 根结与根溜注入', d:'足六经根在趾端、结在头面胸腹；足三阴正运上升至结、负运下降至根，足三阳正运下降至根、负运上升至结。手三阳正运、足三阳反运上行时行根→溜→注→入。',
       view:'front', circ:null, theory:'gen', sel:'ST',
       q:'足阳明根于厉兑，溜于冲阳，注于下陵，入于人迎、丰隆也。' }
   ];
@@ -1508,6 +1504,7 @@
   $('#btnPhase').addEventListener('click', () => {
     S.phase = 1 - S.phase;
     S.revT = 0;
+    syncUI();
   });
   $('#btnPlay').addEventListener('click', () => { S.playing = !S.playing; syncUI(); });
   $('#btnPulse').addEventListener('click', () => {
@@ -1515,7 +1512,7 @@
     drawPulse(); syncUI();
   });
   const toggles = [['#btnBie','showBie'],['#btnLabels','showLabels'],['#btnArrow','showArrow'],
-                   ['#btnBody','showBody'],['#btnMirror','showMirror'],['#btnAcu','showAcu'],
+                   ['#btnBody','showBody'],['#btnAcu','showAcu'],
                    ['#btnRendu','showRendu'],['#btnWushu','showWushu'],['#btnGen','showGen']];
   for (const [sel, key] of toggles) {
     $(sel).addEventListener('click', () => { S[key] = !S[key]; syncUI(); });
@@ -1526,11 +1523,9 @@
     $('#mirrorHint').style.display = S.mirrorMode ? '' : 'none';
     $('#tip').style.display = S.mirrorMode ? 'none' : '';
     $('#legend').style.display = S.mirrorMode ? 'none' : '';
-    $('#hint').style.display = S.mirrorMode ? 'none' : '';
+    $('#tlCorner').style.display = S.mirrorMode ? 'none' : '';
     $('#mirrorNote').style.display = S.mirrorMode ? 'block' : 'none';
     bodyGroup.visible = S.showBody && !S.mirrorMode;
-    mirrorPlane.visible = S.showMirror && !S.mirrorMode;
-    for (const sb of sideBars) sb.g.visible = !S.mirrorMode;
     for (const hm of hingeMarks) hm.g.visible = S.showBody && !S.mirrorMode;
     syncUI();
     if (S.mirrorMode) {
@@ -1549,7 +1544,11 @@
     for (const m of MERIDIANS) {
       const b = document.createElement('button');
       b.className = 'chip'; b.dataset.id = m.id; b.textContent = MER_ABBR[m.id] || m.id;
-      b.addEventListener('click', () => { S.theorySel = m.id; S.showWushu = true; syncUI(); renderTheoryDetail(); });
+      b.addEventListener('click', () => {
+        S.theorySel = m.id;
+        if (!S.showWushu && !S.showGen) S.showWushu = true;   /* 未开任何图层时默认看五输；根结模式下保持根结 */
+        syncUI();
+      });
       box.appendChild(b);
     }
   })();
@@ -1563,16 +1562,28 @@
     let html = `<h4>${m.name} <span class="badge">${m.yin ? '阴经' : '阳经'}</span></h4>`;
     if (e) {
       html += `<div class="members">` + e.pts.map(([c, k, elm]) =>
-        `<span class="mchip" style="--c:#${ELEM_COLOR[elm].toString(16).padStart(6,'0')}"><i></i>${k}${elm} · ${an(c)}</span>`).join('') + `</div>`;
+        `<span class="mchip" style="--c:#${(ELEM_COLOR[elm] || YUAN_COLOR).toString(16).padStart(6,'0')}"><i></i>${k}${elm} · ${an(c)}</span>`).join('') + `</div>`;
       html += `<p>五输自井→合排于肘膝以下；正运 <b>${e.yin ? '合→井' : '井→合'}</b>（${e.yin ? '阴经正运外出至井' : '阳经正运上行至合'}），反运相反。</p>`;
     }
     const gj = GENJIE.find(x => x.m === S.theorySel);
-    if (gj) html += `<p style="margin-top:6px"><b>根结</b>：根于${gj.rootName}（${gj.root}）→ 结于${gj.knotName}（${gj.knot}）</p>`;
+    if (gj) html += `<p style="margin-top:6px"><b>根结</b>：根于${gj.rootName}（${gj.root}）→ 结于${gj.knotName}（${gj.knot}）<br><span style="color:var(--txt3)">足三阴正运上升至结、负运下降至根；足三阳正运下降至根、负运上升至结。</span></p>`;
     const gl = GENLIU.find(x => x.m === S.theorySel);
-    if (gl) html += `<p style="margin-top:6px"><b>根溜注入</b>：` + gl.chain.map(([r, c]) => `${r}·${an(c)}`).join(' → ')
-      + (gl.bie ? `；别入 · ${gl.bie.label}（${gl.bie.code}）` : '') + `</p>`;
+    if (gl) {
+      const glDir = ['LI','SI','TE'].includes(gl.m) ? '手三阳正运上行' : '足三阳反运上行';
+      const bieNote = gl.m === 'ST' ? '；丰隆为别入（正运下行时）' : gl.m === 'LI' ? '；偏历为别入（反运下行时）' : '';
+      html += `<p style="margin-top:6px"><b>根溜注入</b>：` + gl.chain.map(([r, c]) => `${r}·${an(c)}`).join(' → ')
+        + (gl.bie ? `；别入 · ${gl.bie.label}（${gl.bie.code}）` : '')
+        + `<br><span style="color:var(--txt3)">${glDir}产生根→溜→注→入${bieNote}。</span></p>`;
+    }
     if (gj || gl) html += `<p style="margin-top:6px;color:var(--txt3)">虚线为根—结对举示意；钩在体表，非循行线。</p>`;
     el.innerHTML = html;
+  }
+
+  function updatePhaseLegend(){
+    const rightZheng = S.phase === 0;
+    const pos = $('#plPosSide'), neg = $('#plNegSide');
+    if (pos) pos.textContent = rightZheng ? '右侧' : '左侧';
+    if (neg) neg.textContent = rightZheng ? '左侧' : '右侧';
   }
 
   function syncUI(){
@@ -1582,6 +1593,7 @@
     if (rev) { badge.textContent = '相位转换中…'; badge.className = 'badge big z'; }
     else if (rightZheng) { badge.textContent = '右侧正运 · 左侧负运'; badge.className = 'badge big z'; }
     else { badge.textContent = '左侧正运 · 右侧负运'; badge.className = 'badge big f'; }
+    updatePhaseLegend();
     $('#btnPlay').innerHTML = S.playing ? '⏸ 暂停流动' : '▶ 继续流动';
     $('#btnPulse').textContent = S.pulseMode === 'guo' ? '脉象：太过' : '脉象：不及';
     $('#speedVal').textContent = S.speed.toFixed(1) + '×';
@@ -1660,7 +1672,10 @@
     const t  = clock.elapsedTime;
 
     /* 相位翻转动画 */
-    if (S.revT < 1) S.revT = Math.min(1, S.revT + dt / 1.1);
+    if (S.revT < 1) {
+      S.revT = Math.min(1, S.revT + dt / 1.1);
+      if (S.revT >= 1) syncUI();   /* 转换结束：刷新相位徽标 */
+    }
     const revK = Math.cos(Math.PI * S.revT);          // 1 → -1
     const dirRight = (S.phase === 0 ? 1 : -1) * (revK >= 0 ? 1 : -1);
     const dirLeft  = -dirRight;
@@ -1852,27 +1867,6 @@
       for (const mk of genMarks) mk.g.visible = merVisible(M[mk.merId]);
     }
 
-    /* 侧标颜色 */
-    for (const sb of sideBars) {
-      const isZheng = (sb.side > 0) === (S.phase === 0);
-      const c = isZheng ? 0x7de3c8 : 0xff5470;
-      sb.bar.material.color.setHex(c);
-      sb.cap.material.color.setHex(c);
-      const pulse = 0.45 + 0.35 * (0.5 + 0.5*Math.sin(t*2.0));
-      sb.bar.material.opacity = pulse * dimFlip;
-      sb.cap.material.opacity = (0.55 + 0.3*Math.sin(t*2.0)) * dimFlip;
-    }
-    /* 侧标文字：正运 / 负运，随相位切换 */
-    for (const sl of sideBarLabels) {
-      const isZheng = (sl.side > 0) === (S.phase === 0);
-      sl.el.textContent = isZheng ? '正运' : '负运';
-      sl.el.className = 'sidelabel ' + (isZheng ? 'pos' : 'neg');
-      tmp.set(sl.side * 0.50, 1.84, 0).project(camera);
-      const on = !S.mirrorMode && tmp.z < 1;
-      sl.el.style.display = on ? '' : 'none';
-      sl.el.style.transform = `translate(-50%,-50%) translate(${(tmp.x*0.5+0.5)*canvas.clientWidth}px,${(-tmp.y*0.5+0.5)*canvas.clientHeight}px)`;
-    }
-
     /* 肘膝交换带 */
     for (const hm of hingeMarks) {
       hm.t.material.opacity = (0.28 + 0.22*Math.sin(t*1.6)) * dimFlip;
@@ -1885,8 +1879,6 @@
       STAGE.mesh.visible = showReal;
       for (const c of STAGE.group.children) if (c.name === 'eye') c.visible = showReal;
     }
-    mirrorPlane.visible = S.showMirror && !S.mirrorMode;
-    for (const sb of sideBars) sb.g.visible = !S.mirrorMode;
     for (const hm of hingeMarks) hm.g.visible = S.showBody && !S.mirrorMode;
 
     /* 拾取 */
@@ -1971,33 +1963,52 @@
     /* 标签（屏幕空间竖直避让：同一列相距 <22px 的标签依次上移，避免叠成一团） */
     if (S.showLabels && !S.mirrorMode) {
       const items = [];
+      const cr = canvas.getBoundingClientRect();
       for (const L of labels) {
         const vis = merVisible(L.m);
         tmp.copy(L.anchor).project(camera);
         const on = vis && tmp.z < 1 && Math.abs(tmp.x) < 1.25 && Math.abs(tmp.y) < 1.25;
         if (!on) { L.el.style.display = 'none'; continue; }
+        L.el.style.display = '';
         items.push({ L, x: (tmp.x*0.5+0.5)*canvas.clientWidth, y: (-tmp.y*0.5+0.5)*canvas.clientHeight });
+      }
+      /* 障碍：左上图例/提示、底部图例——标签需避让，不压住面板文字 */
+      const obstacles = [];
+      for (const [sel, mode] of [['#tlCorner','below'], ['#legend','above']]) {
+        const el = $(sel); if (!el || getComputedStyle(el).display === 'none') continue;
+        const r = el.getBoundingClientRect();
+        if (r.width > 0) obstacles.push({ x: r.left - cr.left + r.width/2, y: r.top - cr.top + r.height/2, w: r.width, h: r.height, mode });
       }
       /* 自上而下按顺序排布：后一个只有「压到前面已放的标签」才向下让位；
          上下推到不再冲突为止（旧写法向上顶，会插进更早标签里，背视成叠字） */
       items.sort((a, b) => a.y - b.y);
       const GAP = 24, placed = [];
+      const legendOb = obstacles.find(o => o.mode === 'above');
+      const bottomEdge = legendOb ? legendOb.y - legendOb.h/2 - 8 : canvas.clientHeight - 14;
       for (const it of items) {
-        let y = it.y;
-        for (let guard = 0; guard < 16; guard++) {
-          let hit = null;
+        const lw = it.L.el.offsetWidth || 96, lh = it.L.el.offsetHeight || 22;
+        it.x = Math.max(lw/2 + 4, Math.min(it.x, canvas.clientWidth - lw/2 - 4));
+        let y = Math.min(it.y, bottomEdge - lh/2);
+        const pushDir = it.y > bottomEdge - lh/2 - 50 ? -1 : 1;   /* 贴底标签向上避让 */
+        for (let guard = 0; guard < 30; guard++) {
+          let hit = null, best = 1e9;
           for (const p of placed) {
-            if (Math.abs(p.x - it.x) < 132 && y < p.y + GAP && y + GAP > p.y) { hit = p; break; }
+            if (Math.abs(p.x - it.x) < 132 && Math.abs(p.y - y) < GAP) {
+              const d = Math.abs(p.y - y); if (d < best) { best = d; hit = p; }
+            }
           }
-          if (!hit) break;
-          y = hit.y + GAP;
+          if (hit) { y = hit.y + GAP * pushDir; continue; }
+          const ob = obstacles.find(o => Math.abs(o.x - it.x) < (o.w + lw)/2 + 6 && Math.abs(o.y - y) < (o.h + lh)/2 + 4);
+          if (ob) { y = ob.mode === 'above' ? ob.y - ob.h/2 - lh/2 - 8 : ob.y + ob.h/2 + lh/2 + 8; continue; }
+          break;
         }
+        y = Math.max(14 + lh/2, Math.min(y, bottomEdge - lh/2));
         it.y2 = y;
         placed.push({ x: it.x, y });
       }
       /* 整列超出屏幕下缘时整体上移，仍保持顺序与间距 */
       if (placed.length) {
-        const over = Math.max(...placed.map(p => p.y)) - (canvas.clientHeight - 14);
+        const over = Math.max(...placed.map(p => p.y)) - bottomEdge;
         if (over > 0) {
           const top = Math.min(...placed.map(p => p.y));
           const shift = Math.min(over, Math.max(0, top - 14));
@@ -2038,19 +2049,19 @@
   }
   tick();
 
-  /* ===================== 17. 呼吸指示（一个呼吸 ≈ 正运二次 + 负运二次） ===================== */
+  /* ===================== 17. 呼吸指示（原书：一呼吸左侧约正2负2，右侧作正1负2，疑“一次”为笔误） ===================== */
   (function breath(){
     const kv = $('#kvBox');
     kv.innerHTML = `
       <dt>经脉总数</dt><dd>12 经 × 左右 2 = <b>24 条</b></dd>
-      <dt>大循环周</dt><dd><b>3 道</b>（十二经一条大环，由三条分支经脉相连）</dd>
+      <dt>大循环周</dt><dd><b>每侧 3 道</b>（每侧十二经一条大环，由三条分支经脉相连）</dd>
       <dt>任督二脉</dt><dd>左右两条合并 · 升降与足三阴/三阳相反</dd>
       <dt>脉诊倍数</dt><dd>三倍 / 二倍 / 一倍</dd>
       <dt>别络穴</dt><dd>15 处（十五别络；开阖明载 4 处）</dd>
-      <dt>五输穴</dt><dd>66 穴（井荥俞经合 · 阳经加原）</dd>
-      <dt>根结</dt><dd>足六经 6 对（根在趾端 · 结在头胸）</dd>
-      <dt>根溜注入</dt><dd>手足三阳 6 条 · 四步（根→溜→注→入）</dd>
-      <dt>正负周期</dt><dd>一呼吸 ≈ 正 2 次 + 负 2 次</dd>
+      <dt>五输穴</dt><dd>66 穴名（十二经五输 + 阳经原）</dd>
+      <dt>根结</dt><dd>足六经 6 对（根在趾端 · 结在头面胸腹）</dd>
+      <dt>根溜注入</dt><dd>手足三阳 6 条 · 四步（手三阳正运 / 足三阳反运）</dd>
+      <dt>正负周期</dt><dd>一呼吸：左 正2负2 · 右 正1负2（原书；疑“一次”为笔误）</dd>
       <dt>阴阳交接</dt><dd>回旋不过肘 · 不过膝</dd>
       <dt>人体网格</dt><dd>42,342 顶点 · 写实男体</dd>
       <dt>穴位取点</dt><dd>361 穴 · 贴体投影</dd>
